@@ -2,7 +2,7 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+PROJECT_ROOT="$SCRIPT_DIR"
 
 LOG_LEVEL="${LOG_LEVEL:-INFO}"
 UVICORN_LOG_LEVEL="info"
@@ -105,14 +105,14 @@ cleanup() {
 trap cleanup EXIT INT TERM
 
 # shellcheck disable=SC1091
-source testing/.venv/bin/activate
+source .venv/bin/activate
 if [[ "$BACKEND_ALREADY_UP" -eq 1 ]]; then
   echo "Skipping backend start (reusing running instance on :8000)"
 else
   echo "Starting backend (LOG_LEVEL=$LOG_LEVEL)..."
-  setsid env LOG_LEVEL="$LOG_LEVEL" PYTHONPATH="$PROJECT_ROOT/testing" uvicorn gui.backend.app:app \
+  setsid env LOG_LEVEL="$LOG_LEVEL" PYTHONPATH="$PROJECT_ROOT" uvicorn backend.app:app \
     --host 127.0.0.1 --port 8000 --reload \
-    --reload-dir testing/gui/backend \
+    --reload-dir backend \
     --log-level "$UVICORN_LOG_LEVEL" &
   BACKEND_PID=$!
 fi
@@ -152,7 +152,7 @@ if [[ "$READY" -ne 1 ]]; then
 fi
 
 echo "Starting frontend..."
-cd testing/gui/frontend
+cd frontend
 npm install
 setsid npm run dev &
 FRONTEND_PID=$!

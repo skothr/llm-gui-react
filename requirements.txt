@@ -1,0 +1,13 @@
+# Backend (FastAPI) dependencies for the frozen llm-gui-react service.
+#
+# torch / transformers / accelerate / bitsandbytes arrive via the editable
+# llm-surgeon install — do that first:
+#   pip install -e ../llm-surgeon
+#
+# Since this repo is frozen, a reproducible build should pin llm-surgeon to a
+# specific published version or commit once llm-surgeon is on a remote.
+fastapi>=0.100
+uvicorn[standard]>=0.20
+pydantic>=2.0
+numpy>=1.24
+llm-surgeon
